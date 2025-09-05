@@ -1,13 +1,16 @@
 import OpenAI from 'openai';
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY,
-  baseURL: "https://openrouter.ai/api/v1",
-  dangerouslyAllowBrowser: true,
-});
+function getOpenAIClient() {
+  return new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY || 'demo-key',
+    baseURL: "https://openrouter.ai/api/v1",
+    dangerouslyAllowBrowser: true,
+  });
+}
 
 export async function generateMemeText(prompt: string): Promise<string> {
   try {
+    const openai = getOpenAIClient();
     const completion = await openai.chat.completions.create({
       model: "google/gemini-2.0-flash-001",
       messages: [
@@ -33,6 +36,7 @@ export async function generateMemeText(prompt: string): Promise<string> {
 
 export async function generateMemeImage(prompt: string): Promise<string | null> {
   try {
+    const openai = getOpenAIClient();
     const response = await openai.images.generate({
       model: "dall-e-3",
       prompt: `Create a funny meme image for: ${prompt}. Make it colorful, engaging, and meme-style.`,
@@ -40,7 +44,7 @@ export async function generateMemeImage(prompt: string): Promise<string | null> 
       size: "1024x1024",
     });
 
-    return response.data[0]?.url || null;
+    return response.data?.[0]?.url || null;
   } catch (error) {
     console.error('Error generating meme image:', error);
     return null;
